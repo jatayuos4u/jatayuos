@@ -132,7 +132,7 @@ if a.apt and not errors:
     for field,expected in [('Package','jatayu-wallpaper'),('Version','1.2.1'),('Architecture','all')]:
         value=subprocess.check_output(['dpkg-deb','-f',str(deb),field],text=True).strip()
         if value!=expected:errors.append('Wallpaper metadata mismatch: '+field)
-    result=subprocess.run(['apt-get','--simulate','--no-install-recommends','install',*packages,str(deb),str(ROOT/'jatayu-tools_2.0.2_all.deb')],text=True,capture_output=True)
+    result=subprocess.run(['apt-get','--simulate','--no-install-recommends','install',*packages,str(deb),str(ROOT/'jatayu-tools_2.0.2_all.deb'),str(ROOT/'out/jatayu-usb-studio_1.1.0-1_amd64.deb')],text=True,capture_output=True)
     report=ROOT/'out/precheck-dependencies.txt';report.parent.mkdir(exist_ok=True);report.write_text(result.stdout+result.stderr)
     if result.returncode:errors.append('APT dependency simulation failed; see out/precheck-dependencies.txt')
     for package,version in [('calamares','3.3.14-1'),('fcitx5','5.1.12-2')]:

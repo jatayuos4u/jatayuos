@@ -64,3 +64,20 @@ replace files in the already-built ISO.
 12. Check suspend/resume, audio, Wi-Fi, external display, Indian typing and actual firewall/security-update behaviour on real hardware.
 
 Secure Boot, full-disk encryption, Android and institutional compatibility require separate tests. No build checksum or successful VM boot certifies these features.
+
+## Jatayu USB Studio ISO validation
+
+The build pins the Debian 13 AMD64 package at version `1.1.0-1`. The build
+records the package in the image manifest and checks its version, desktop entry
+and installed legal files. The matching source and notices are available in the
+[Jatayu USB Studio v1.1.0 tag](https://github.com/jatayuos4u/jatayu-usb-studio/tree/v1.1.0).
+
+- Boot the test ISO on physical hardware. Launch USB Studio from the KDE menu
+  as a regular user and confirm that it detects a spare USB drive.
+- Start a write to the spare USB, check the KDE authorization prompt, then
+  cancel before confirming the write. Check that the drive contents remain intact.
+- Write a hybrid Linux ISO to the spare USB, verify the written image, then
+  boot it. Repeat with a Windows x64 installer ISO and confirm it reaches Setup
+  when booted in UEFI mode.
+- Confirm the USB Studio artwork and icons have documented redistribution terms
+  before publishing an ISO that includes the package.

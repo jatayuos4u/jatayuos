@@ -6,7 +6,7 @@ import argparse,csv,hashlib,json,re,subprocess,sys
 from pathlib import Path
 CUSTOM={'calamares':('3.3.14-1+jatayu3','3.3.14-1','scripts/patch-calamares.py'),
         'fcitx5':('5.1.12-2+jatayu1','5.1.12-2','scripts/build-fcitx.sh')}
-LOCAL={'jatayu-integration','jatayu-tools','jatayu-wallpaper'}
+LOCAL={'jatayu-integration','jatayu-tools','jatayu-wallpaper','jatayu-usb-studio'}
 def plan(path):
  entries={}; binaries=0
  for number,row in enumerate(csv.reader(Path(path).open(),delimiter='\t'),1):

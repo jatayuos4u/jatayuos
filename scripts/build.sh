@@ -47,7 +47,21 @@ test -f /etc/apt/sources.list.d/debian.sources
 sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/debian.sources
 grep -q 'Types: deb deb-src' /etc/apt/sources.list.d/debian.sources
 apt-get update
-apt-get install -y --no-install-recommends live-build debootstrap squashfs-tools xorriso isolinux syslinux-common syslinux-utils grub-pc-bin grub-efi-amd64-bin mtools dosfstools python3 python3-yaml python3-pil poppler-utils fonts-dejavu-core dpkg-dev zstd ca-certificates
+apt-get install -y --no-install-recommends live-build debootstrap squashfs-tools xorriso isolinux syslinux-common syslinux-utils grub-pc-bin grub-efi-amd64-bin mtools dosfstools python3 python3-yaml python3-pil poppler-utils fonts-dejavu-core dpkg-dev zstd ca-certificates curl
+usb_studio_deb=out/jatayu-usb-studio_1.1.0-1_amd64.deb
+usb_studio_sha=0cae62bc776df99d956bd986ba3f0a7164d19725b27a718aa8274575b0d36efa
+if ! printf '%s  %s\n' "$usb_studio_sha" "$usb_studio_deb" | sha256sum --status -c -; then
+  (
+    staging=$(mktemp -d out/usb-studio.XXXXXXXX)
+    trap 'rm -rf -- "$staging"' EXIT
+    curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+      --connect-timeout 15 --max-time 120 --max-filesize 2097152 \
+      --output "$staging/package.deb" \
+      https://github.com/jatayuos4u/jatayu-usb-studio/releases/download/v1.1.0/jatayu-usb-studio_1.1.0-1_amd64.deb
+    printf '%s  %s\n' "$usb_studio_sha" "$staging/package.deb" | sha256sum -c -
+    mv -- "$staging/package.deb" "$usb_studio_deb"
+  )
+fi
 python3 scripts/prepare-wallpaper.py
 python3 scripts/generate-files.py
 # Regenerate all offline guides and About before dependency checks/packaging.
@@ -76,7 +90,7 @@ mkdir -p build/auto build/config/package-lists build/config/packages.chroot buil
 cp auto-config.sh build/auto/config
 chmod +x build/auto/config
 cp packages.list build/config/package-lists/jatayu.list.chroot
-cp out/jatayu-integration_1.0_all.deb jatayu-tools_2.0.2_all.deb out/jatayu-wallpaper_1.2.1_all.deb build/config/packages.chroot/
+cp out/jatayu-integration_1.0_all.deb jatayu-tools_2.0.2_all.deb out/jatayu-wallpaper_1.2.1_all.deb "$usb_studio_deb" build/config/packages.chroot/
 cp out/calamares-src/calamares_3.3.14-1+jatayu3_amd64.deb build/config/packages.chroot/
 cp hooks/*.hook.chroot build/config/hooks/live/
 chmod +x build/config/hooks/live/*
@@ -100,6 +114,12 @@ python3 tests/check-image.py build/chroot
 chroot build/chroot /usr/bin/python3 -c "from PyQt6.QtWidgets import QApplication"
 test -x build/chroot/usr/bin/libreoffice
 test -x build/chroot/usr/bin/jatayu-tools
+test "$(chroot build/chroot dpkg-query -W -f='${Version}' jatayu-usb-studio)" = 1.1.0-1
+test "$(chroot build/chroot /usr/bin/jatayu-usb-studio --version)" = 'Jatayu USB Studio 1.1.0'
+for file in LICENSE CREDITS.md THIRD_PARTY_NOTICES.md; do
+  test -s "build/chroot/usr/share/doc/jatayu-usb-studio/$file"
+done
+test -s build/chroot/usr/share/applications/jatayu-usb-studio.desktop
 chroot build/chroot /usr/bin/python3 -c 'from PySide6.QtWebEngineWidgets import QWebEngineView'
 for slug in kavach sarkar-setu utsav; do test -s "build/chroot/usr/share/jatayu/${slug}.html"; done
 for slug in kavach sarkar-setu utsav; do grep -q "Exec=jatayu-webapp ${slug}" "build/chroot/usr/share/applications/org.jatayu.${slug}.desktop"; done
