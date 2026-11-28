@@ -119,6 +119,7 @@ kimageformat6-plugins
 kdegraphics-thumbnailers
 ffmpegthumbs
 qt6-image-formats-plugins
+qt6-wayland
 
 # Explicit desktop helpers: the image is assembled without APT Recommends.
 rtkit
